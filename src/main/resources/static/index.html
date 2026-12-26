@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krikbuzz Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1610;--panel:#13241b;--ink:#eaf2ed;--mute:#9fb3a8;--line:#2a4034;--field:#10432f;--pitch:#e8d9a8;--ball:#c7323b;--blue:#2f7fd4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header,main{max-width:640px;margin:auto}
+header{position:sticky;top:0;z-index:2;background:var(--field);color:#fff;padding:14px 16px 12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:700 1.3rem 'Barlow Condensed',sans-serif}#status{margin:0;font-size:.85rem;color:var(--pitch)}
+#team{margin-top:10px;font-weight:600}
+#score{font:700 4rem/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#meta{color:#cfe0d7;font-size:.95rem}
+#over{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:32px}
+#over b,#feed li>b{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--pitch);color:#14231c}
+b.w{background:var(--ball)!important;color:#fff!important}b.big{background:var(--blue)!important;color:#fff!important}
+nav{display:flex;border-bottom:1px solid var(--line);background:var(--panel)}
+nav button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:12px 4px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ball);font-weight:600}
+main{padding:12px 16px 32px}h2{font-size:1.1rem;margin:14px 0 8px}
+input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.action{background:var(--field);color:#fff;border-color:var(--field);font-weight:600}
+#auth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}#name{grid-column:1/-1}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+#buckets{display:flex;gap:8px}#buckets button{flex:1;padding:18px;font:700 1.5rem 'Barlow Condensed',sans-serif}
+ol,ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+small{color:var(--mute)}#chat{height:45vh;overflow:auto;margin-bottom:8px}
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+input,button{min-height:44px;font-size:16px}
+li span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){#score{font-size:3.2rem}#auth{grid-template-columns:1fr}.row{flex-wrap:wrap}.row button{width:100%}}
+@media(min-width:900px){
+ header,main{max-width:1100px}
+ header{position:static;border-radius:0 0 16px 16px;padding:20px 24px}
+ #score{font-size:5rem}
+ main{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;padding-top:20px}
+ #live{display:block!important;grid-column:1;grid-row:1/-1;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+ nav,#signin,#predict,#ask,#talk{grid-column:2}
+ [data-tab=live]{display:none}
+}
+body:not(.home) #home{display:none}
+body.home>header,body.home>main{display:none!important}
+#home{max-width:960px;margin:auto;padding:56px 20px;text-align:center}
+#home h1{font:700 clamp(2.8rem,11vw,6rem)/1 'Barlow Condensed',sans-serif}
+#home p{color:var(--mute);max-width:34rem;margin:14px auto}
+#home #homeScore{display:inline-block;background:var(--field);color:#fff;border-radius:999px;padding:10px 20px;font-weight:600}
+.cta{display:inline-block;margin-top:8px;background:var(--pitch);color:#14231c;font-weight:600;text-decoration:none;padding:14px 32px;border-radius:8px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px;margin-top:56px;text-align:left}
+.features h2{border-top:3px solid var(--ball);padding-top:12px}
+header h1 a{color:inherit;text-decoration:none}
+</style>
+</head>
+<body class="home">
+<section id="home">
+ <h1>Krikbuzz Live</h1>
+ <p>Every ball as it happens. Predict the next over, chat with fans and ask the match.</p>
+ <p id="homeScore">Loading the live score…</p>
+ <div><a class="cta" href="#match">Watch live</a></div>
+ <div class="features">
+  <div><h2>Live score</h2><p>Ball-by-ball commentary that catches up after you lose network.</p></div>
+  <div><h2>Predict and win points</h2><p>Guess the runs in the next over and climb the leaderboard.</p></div>
+  <div><h2>Ask and chat</h2><p>Get answers from match data and talk with other fans.</p></div>
+ </div>
+</section>
+<header>
+ <div class="top"><h1><a href="#">Krikbuzz Live</a></h1><p id="status" role="status">Loading…</p></div>
+ <section aria-label="Scoreboard">
+  <div id="team">Waiting for the first ball</div>
+  <div id="score">–</div>
+  <div id="meta"></div>
+  <div id="over" aria-label="This over"></div>
+ </section>
+</header>
+<main>
+ <nav role="tablist">
+  <button role="tab" data-tab="live" aria-selected="true">Commentary</button>
+  <button role="tab" data-tab="predict" aria-selected="false">Predict</button>
+  <button role="tab" data-tab="ask" aria-selected="false">Ask</button>
+  <button role="tab" data-tab="talk" aria-selected="false">Chat</button>
+ </nav>
+ <section id="signin" hidden>
+  <h2>Sign in to join</h2>
+  <div id="auth">
+   <input id="name" placeholder="Name (sign up only)" aria-label="Name">
+   <input id="email" type="email" placeholder="Email" aria-label="Email">
+   <input id="password" type="password" placeholder="Password" aria-label="Password">
+   <button id="login" class="action">Log in</button><button id="signup">Sign up</button>
+  </div>
+  <p id="note" role="status"></p>
+ </section>
+ <section class="panel" id="live"><ol id="feed" aria-live="polite"></ol></section>
+ <section class="panel" id="predict" hidden>
+  <h2>Runs in the next over</h2><p id="openText"></p>
+  <div id="buckets"><button>0-5</button><button>6-10</button><button>11+</button></div>
+  <h2>Leaderboard</h2><ol id="board"><li>No points yet. Make the first prediction.</li></ol>
+ </section>
+ <section class="panel" id="ask" hidden>
+  <h2>Ask the match</h2>
+  <div class="row"><input id="question" placeholder="Who is the top scorer?" aria-label="Question"><button id="askBtn" class="action">Ask</button></div>
+  <p id="answer" role="status"></p>
+ </section>
+ <section class="panel" id="talk" hidden>
+  <h2>Fan chat</h2><ul id="chat" aria-live="polite"></ul>
+  <div class="row"><input id="chatText" maxlength="200" placeholder="Say something" aria-label="Chat message"><button id="chatBtn" class="action">Send</button></div>
+  <p id="chatNote" role="status"></p>
+ </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let last = 0;
+
+function show(b) {
+  if (b.seq <= last) return;
+  last = b.seq;
+  $('homeScore').textContent = b.battingTeam + ' ' + b.totalRuns + '/' + b.wickets + ' after ' + b.overs + ' overs';
+  $('team').textContent = b.battingTeam + ' · Innings ' + b.innings;
+  $('score').textContent = b.totalRuns + '/' + b.wickets;
+  $('meta').textContent = 'Overs ' + b.overs + ' · Run rate ' + b.runRate + (b.target ? ' · Target ' + b.target : '');
+  const li = document.createElement('li');
+  li.className = b.wicket ? 'w' : b.runs >= 4 ? 'big' : '';
+  const mark = document.createElement('b');
+  mark.textContent = b.wicket ? 'W' : b.extra === 'WIDE' ? 'Wd' : b.extra === 'NOBALL' ? 'Nb' : b.runs;
+  const text = document.createElement('span');
+  text.textContent = b.over + '.' + b.ball + '  ' + b.bowler + ' to ' + b.batter + ', ' +
+    (b.wicket ? 'OUT!' : b.runs + (b.runs === 1 ? ' run' : ' runs'));
+  const line = document.createElement('small');
+  line.id = 'c' + b.seq;
+  line.textContent = b.commentary || '';
+  line.style.display = 'block';
+  text.append(line);
+  li.append(mark, text);
+  $('feed').prepend(li);
+  const key = b.innings + '-' + b.over;
+  if ($('over').dataset.key !== key) { $('over').replaceChildren(); $('over').dataset.key = key; }
+  const chip = mark.cloneNode(true);
+  chip.className = li.className;
+  mark.className = li.className;
+  $('over').append(chip);
+  while ($('feed').children.length > 30) $('feed').lastChild.remove();
+}
+
+function connect() {
+  const scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const ws = new WebSocket(scheme + location.host + '/ws?matchId=demo&since=' + last);
+  ws.onopen = () => $('status').textContent = '● Live';
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'ball') show(m);
+    else if (m.type === 'chat') addChat(m);
+    else if (m.type === 'commentary' && $('c' + m.seq)) $('c' + m.seq).textContent = m.text;
+  };
+  ws.onclose = () => { $('status').textContent = 'Connection lost. Reconnecting…'; setTimeout(connect, 1000); };
+}
+
+fetch('/api/matches')
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(m => { last = Math.max(0, m[0].lastSeq - 30); connect(); })
+  .catch(() => $('status').textContent = 'Could not load the match. Refresh to try again.');
+
+let token = null, open = null;
+const api = '/api/matches/demo';
+
+async function auth(path) {
+  const body = { name: $('name').value, email: $('email').value, password: $('password').value };
+  const r = await fetch('/api/auth/' + path, { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { $('note').textContent = 'Could not ' + (path === 'login' ? 'log in' : 'sign up') + '. Check your details.'; return; }
+  const data = await r.json();
+  token = data.token;
+  $('auth').hidden = true;
+  $('note').textContent = 'Signed in as ' + data.user.name;
+}
+$('login').onclick = () => auth('login');
+$('signup').onclick = () => auth('signup');
+
+document.querySelectorAll('#buckets button').forEach(btn => btn.onclick = async () => {
+  if (!token) { $('note').textContent = 'Log in first.'; return; }
+  const r = await fetch(api + '/predictions', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ innings: open.innings, over: open.over, bucket: btn.textContent }) });
+  $('note').textContent = r.ok ? 'Saved: ' + btn.textContent + ' for over ' + (open.over + 1)
+    : r.status === 409 ? 'Already predicted, or the over has started.' : 'Could not save. Log in again.';
+});
+
+async function refresh() {
+  try {
+    open = await (await fetch(api + '/predictions/open')).json();
+    $('openText').textContent = 'Open now: innings ' + open.innings + ', over ' + (open.over + 1);
+    const data = await (await fetch(api + '/leaderboard')).json();
+    if (data.leaderboard.length) $('board').replaceChildren(...data.leaderboard.map((row, i) => {
+      const li = document.createElement('li');
+      li.textContent = (i + 1) + '. ' + row.name + ': ' + row.points + ' pts';
+      return li;
+    }));
+  } catch (e) { /* try again on the next tick */ }
+}
+refresh();
+setInterval(refresh, 2000);
+
+function addChat(m) {
+  const li = document.createElement('li');
+  li.textContent = m.name + ': ' + m.text;
+  $('chat').append(li);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+const post = (path, body) => fetch(api + path, { method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+
+$('chatBtn').onclick = async () => {
+  if (!token) { $('chatNote').textContent = 'Log in first.'; return; }
+  const r = await post('/chat', { text: $('chatText').value });
+  if (r.ok) $('chatText').value = '';
+  $('chatNote').textContent = r.ok ? '' : r.status === 429 ? 'Too fast. Wait a few seconds.'
+    : r.status === 422 ? 'Message blocked by moderation.' : 'Could not send.';
+};
+$('askBtn').onclick = async () => {
+  if (!token) { $('answer').textContent = 'Log in first.'; return; }
+  $('answer').textContent = 'Thinking…';
+  const r = await post('/ask', { question: $('question').value });
+  $('answer').textContent = r.ok ? (await r.json()).answer : 'Could not answer. Try again.';
+};
+fetch('/api/matches/demo/chat').then(r => r.json()).then(list => list.forEach(addChat)).catch(() => {});
+
+document.querySelectorAll('[role=tab]').forEach(tab => tab.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(t => t.setAttribute('aria-selected', t === tab));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== tab.dataset.tab);
+  $('signin').hidden = tab.dataset.tab === 'live';
+});
+
+const wide = matchMedia('(min-width: 900px)');
+function fitLayout() {
+  const current = document.querySelector('[role=tab][aria-selected=true]').dataset.tab;
+  if (wide.matches && current === 'live') document.querySelector('[data-tab=predict]').click();
+}
+wide.addEventListener('change', fitLayout);
+fitLayout();
+
+function route() {
+  document.body.classList.toggle('home', location.hash !== '#match');
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
